@@ -217,6 +217,7 @@
                 'lat'     => (float) $c->latitude,
                 'lng'     => (float) $c->longitude,
                 'coverage' => $visitStatus[$c->id] ?? null, // null | 'cm' | 'ec' | 'closed'
+                'maps_url' => 'https://www.google.com/maps?q='.$c->latitude.','.$c->longitude,
             ])->values();
         @endphp
         @push('styles')
@@ -256,7 +257,15 @@
                     sub.textContent = c.coverage === 'ec' ? '★ EC (kunjungan + transaksi)'
                         : (c.coverage === 'closed' ? '✕ Toko Tutup'
                         : (c.coverage === 'cm' ? '✓ Call Meet (kunjungan)' : 'Belum dikunjungi'));
-                    content.append(title, sub);
+                    // Link ke titik toko di Google Maps (URL dibuat server dari koordinat, bukan input bebas).
+                    const link = document.createElement('a');
+                    link.href = c.maps_url;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.className = 'frm-popup-link';
+                    link.textContent = '📍 Buka di Google Maps';
+                    link.style.cssText = 'display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:#2563eb;text-decoration:underline;';
+                    content.append(title, sub, link);
 
                     new maplibregl.Marker({ element: el })
                         .setLngLat([c.lng, c.lat])
